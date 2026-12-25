@@ -36,9 +36,20 @@ export class Reader {
 /** Reads see the database as it was: a statement written here lands with the rest, at the end. */
 export class UserWrite extends Reader {
 	readonly statements: D1PreparedStatement[] = [];
+	private readonly taken = new Map<string, Error>();
 
 	write(sql: string, ...values: Value[]): void {
 		this.statements.push(this.db.prepare(sql).bind(...values));
+	}
+
+	/** What to say when another user takes a unique value between the check and the write. */
+	ifTaken(column: string, error: Error): void {
+		this.taken.set(`UNIQUE constraint failed: ${column}`, error);
+	}
+
+	explain(error: unknown): unknown {
+		const message = error instanceof Error ? error.message : "";
+		return [...this.taken].find(([constraint]) => message.includes(constraint))?.[1] ?? error;
 	}
 }
 
@@ -62,7 +73,7 @@ export async function writeAsUser<T>(
 			await db.batch([db.prepare(ADVANCE_VERSION).bind(user.id, version ?? 0), ...write.statements]);
 			return result;
 		} catch (error) {
-			if (!isVersionConflict(error) || attempt === MAX_ATTEMPTS) throw error;
+			if (!isVersionConflict(error) || attempt === MAX_ATTEMPTS) throw write.explain(error);
 		}
 	}
 }

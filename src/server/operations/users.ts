@@ -86,8 +86,9 @@ export async function setUsername(
 	}
 	const username = normalizeUsername(raw);
 	if (!USERNAME_PATTERN.test(username)) throw new AppError(USERNAME_ERROR_CODES.invalid, USERNAME_ERROR_CODES.invalid);
-	const taken = await db.first("SELECT 1 FROM profiles WHERE username = ? AND user_id != ?", username, db.user.id);
-	if (taken) throw new AppError(USERNAME_ERROR_CODES.taken, USERNAME_ERROR_CODES.taken);
+	const taken = new AppError(USERNAME_ERROR_CODES.taken, USERNAME_ERROR_CODES.taken);
+	if (await db.first("SELECT 1 FROM profiles WHERE username = ? AND user_id != ?", username, db.user.id)) throw taken;
+	db.ifTaken("profiles.username", taken);
 	db.write("UPDATE profiles SET username = ?, updated_at = ? WHERE user_id = ?", username, Date.now(), db.user.id);
 	return { username };
 }

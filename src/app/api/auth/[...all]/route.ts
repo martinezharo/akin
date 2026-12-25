@@ -1,6 +1,6 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { createAuth } from "@/server/auth";
+import { handleAuth } from "@/server/auth";
 
-const handler = (request: Request) => createAuth(getCloudflareContext().env).handler(request);
+const handler = (request: Request) => handleAuth(getCloudflareContext().env, request);
 
 export { handler as GET, handler as POST };

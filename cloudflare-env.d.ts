@@ -6,9 +6,9 @@ interface __BaseEnv_CloudflareEnv {
 	TELEMETRY: AnalyticsEngineDataset;
 	DB: D1Database;
 	SITE_URL: string;
-	BETTER_AUTH_SECRET: string;
-	GITHUB_CLIENT_ID: string;
-	GITHUB_CLIENT_SECRET: string;
+	BETTER_AUTH_SECRET?: string;
+	GITHUB_CLIENT_ID?: string;
+	GITHUB_CLIENT_SECRET?: string;
 	ASSETS: Fetcher;
 	NEXTJS_ENV: string;
 	WORKER_SELF_REFERENCE: Service<typeof import("./.open-next/worker").default>;

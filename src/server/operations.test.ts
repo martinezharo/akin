@@ -2,7 +2,7 @@
 
 import { getMigrations } from "better-auth/db/migration";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { authOptions } from "./auth";
+import { authOptions, handleAuth, sessionUser } from "./auth";
 import { addLocalDays } from "./dates";
 import { testDatabase } from "./test-database";
 import { UNDO_WINDOW_MS } from "./undo";
@@ -54,6 +54,14 @@ describe("schema", () => {
 });
 
 describe("access", () => {
+	it("only has guests where no secret is set", async () => {
+		const env = { DB: app.db, SITE_URL: "https://akin.test" };
+		const ask = (path: string) => handleAuth(env, new Request(`https://akin.test/api/auth/${path}`));
+		expect(await (await ask("get-session")).json()).toBeNull();
+		expect((await ask("sign-in/social")).status).toBe(503);
+		expect(await sessionUser(env, new Headers())).toBeNull();
+	});
+
 	it("refuses anyone signed out, unknown operations and malformed arguments", async () => {
 		const { me } = await account("nova");
 		await expect(app.as(null).query("dashboard.get", {})).rejects.toThrow("Sign in");
@@ -285,6 +293,13 @@ describe("friends", () => {
 		const { me } = await account("milo");
 		await expect(me.mutate("users.setUsername", { username: "NOVA" })).rejects.toThrow("USERNAME_TAKEN");
 		await expect(me.mutate("users.setUsername", { username: "no" })).rejects.toThrow("USERNAME_INVALID");
+	});
+
+	it("tells the slower of two people asking for a username at once that it is taken", async () => {
+		const people = await Promise.all(["nova", "milo", "ivy"].map((name) => account(name)));
+		const asked = await Promise.allSettled(people.map(({ me }) => me.mutate("users.setUsername", { username: "akin" })));
+		expect(asked.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+		for (const result of asked) if (result.status === "rejected") expect(String(result.reason)).toContain("USERNAME_TAKEN");
 	});
 
 	it("moves a request from pending to friends, answered only by its recipient", async () => {
