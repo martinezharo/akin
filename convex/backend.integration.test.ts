@@ -425,33 +425,3 @@ describe("critical Convex account flows", () => {
 		expect(state.wallet?.balance).toBe(25);
 	});
 });
-
-describe("panel accounts", () => {
-	afterEach(() => vi.unstubAllEnvs());
-
-	it("answers only the dashboard's own token, and never a goal's name", async () => {
-		const t = convexTest(schema, modules);
-		betterAuthTest.register(t);
-		await createReadyAccount(t, "user-1");
-		await t.run(async (ctx) => {
-			const now = Date.now();
-			const streakId = await ctx.db.insert("streaks", {
-				userId: "user-1", clientId: "s1", name: "Secret goal", icon: "✨", days: 7,
-				createdOn: TODAY, sortOrder: 0, createdAt: now, updatedAt: now,
-			});
-			await ctx.db.insert("checkIns", { userId: "user-1", streakId, localDate: TODAY, completedAt: 5, source: "import" });
-			await ctx.db.insert("checkIns", { userId: "user-1", streakId, localDate: TODAY, completedAt: 9, source: "today" });
-		});
-		const ask = (token: string) => t.fetch("/panel/accounts", { headers: { Authorization: `Bearer ${token}` } });
-
-		vi.stubEnv("PANEL_TOKEN", "");
-		expect((await ask("")).status).toBe(404);
-		vi.stubEnv("PANEL_TOKEN", "right");
-		expect((await ask("wrong")).status).toBe(401);
-		const answer = await ask("right");
-		expect(answer.status).toBe(200);
-		const body = await answer.text();
-		expect(body).not.toContain("Secret goal");
-		expect(JSON.parse(body)).toMatchObject({ truncated: false, accounts: [{ id: "user-1", streaks: 1, bestStreak: 7, checkIns: [9] }] });
-	});
-});

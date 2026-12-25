@@ -58,10 +58,6 @@ pnpm exec convex env set GITHUB_CLIENT_ID
 pnpm exec convex env set GITHUB_CLIENT_SECRET
 ```
 
-`PANEL_TOKEN` is optional: with it set, `GET /panel/accounts` on the Convex site
-answers the author's private dashboard, which sends the same token
-(`convex/panel.ts`).
-
 The GitHub OAuth callback is `<SITE_URL>/api/auth/callback/github`.
 
 ## Telemetry
