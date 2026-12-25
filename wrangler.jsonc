@@ -28,6 +28,12 @@
 			"service": "akin"
 		}
 	],
+	// Anonymous visits and what they did (src/lib/telemetry-server.ts); previews
+	// count theirs apart.
+	"analytics_engine_datasets": [{ "binding": "TELEMETRY", "dataset": "akin_events" }],
+	"previews": {
+		"analytics_engine_datasets": [{ "binding": "TELEMETRY", "dataset": "akin_events_preview" }]
+	},
 	"observability": {
 		"enabled": true,
 		"head_sampling_rate": 1

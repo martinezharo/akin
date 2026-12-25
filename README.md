@@ -60,6 +60,12 @@ pnpm exec convex env set GITHUB_CLIENT_SECRET
 
 The GitHub OAuth callback is `<SITE_URL>/api/auth/callback/github`.
 
+## Telemetry
+
+The site counts visits and a few actions (a streak created, a check-in)
+anonymously in Workers Analytics Engine: no cookies, identifiers, IP addresses
+or goal names. See `src/lib/telemetry.ts` and `src/lib/telemetry-server.ts`.
+
 ## Deployment
 
 The frontend and Convex backend are deployed separately:

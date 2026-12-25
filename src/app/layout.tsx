@@ -6,6 +6,7 @@ import { I18nProvider } from "@/i18n/i18n-provider";
 import { ConvexClientProvider } from "@/providers/convex-client-provider";
 import { PetCustomizationProvider } from "@/features/pet/model/pet-customization-provider";
 import { AppChromeProvider } from "@/features/navigation/app-chrome";
+import { Telemetry } from "@/features/telemetry/telemetry";
 import "./globals.css";
 
 const preferencesBootScript = `
@@ -65,6 +66,7 @@ export default function RootLayout({
 				<script id="akin-preferences" dangerouslySetInnerHTML={{ __html: preferencesBootScript }} />
 			</head>
 			<body>
+				<Telemetry />
 				<ConvexClientProvider>
 					<PetCustomizationProvider>
 					<I18nProvider>
