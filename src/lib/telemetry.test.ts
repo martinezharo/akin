@@ -143,6 +143,13 @@ describe("POST /api/t", () => {
 		expect(points).toEqual([{ indexes: ["leave"], blobs: ["leave", "XX", "mobile", "guest", "google.com", "pt-BR", "", ""], doubles: [1, 3, 12, 0, 0, 0] }]);
 	});
 
+	it("writes the country and audience it is given", async () => {
+		const points: { blobs: string[] }[] = [];
+		const request = new Request("https://site.test/api/t", { method: "POST", headers: { Origin: "https://site.test" }, body: JSON.stringify({ e: "visit" }) });
+		await handleTelemetry(request, { writeDataPoint: (point) => void points.push(point) }, "member", "ES");
+		expect(points[0]!.blobs.slice(0, 4)).toEqual(["visit", "ES", "desktop", "member"]);
+	});
+
 	it("counts nothing from another site, for an unknown event or a body it cannot read", async () => {
 		const refused = await Promise.all([ask({ e: "visit" }, { Origin: "https://elsewhere.test" }), ask({ e: "signup" }), ask("{"), ask({ e: "visit", s: "x".repeat(2000) })]);
 		expect(refused).toEqual(refused.map(() => ({ status: 204, points: [] })));

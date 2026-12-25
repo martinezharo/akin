@@ -30,7 +30,7 @@ export function deviceClass(userAgent: string): "mobile" | "tablet" | "desktop" 
 const whole = (value: unknown) => (typeof value === "number" && value > 0 ? Math.min(100_000, Math.floor(value)) : 0);
 const text = (value: unknown, shape: RegExp) => (typeof value === "string" && shape.test(value) ? value : "");
 
-export async function handleTelemetry(request: Request, dataset: TelemetryDataset | undefined, audience: "guest" | "member" = "guest"): Promise<Response> {
+export async function handleTelemetry(request: Request, dataset: TelemetryDataset | undefined, audience: "guest" | "member" = "guest", country?: unknown): Promise<Response> {
 	if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "POST" } });
 	const done = new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
 	if (request.headers.get("Origin") !== new URL(request.url).origin) return done;
@@ -41,7 +41,6 @@ export async function handleTelemetry(request: Request, dataset: TelemetryDatase
 		const body = JSON.parse(raw) as Record<string, unknown>;
 		const event = TELEMETRY_EVENTS.find((name) => name === body.e);
 		if (!event) return done;
-		const country = (request as { cf?: { country?: unknown } }).cf?.country;
 		dataset?.writeDataPoint({
 			indexes: [event],
 			blobs: [
