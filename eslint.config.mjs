@@ -9,7 +9,6 @@ const eslintConfig = [
 		ignores: [
 			"cloudflare-env.d.ts",
 			"next-env.d.ts",
-			"convex/_generated/**",
 			".next/**",
 			".next-dev/**",
 			".open-next/**",

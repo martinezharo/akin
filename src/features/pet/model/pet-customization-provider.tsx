@@ -1,10 +1,10 @@
 "use client";
 
-import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { usePathname } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
 import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { api } from "@convex/_generated/api";
+import { useAuthState } from "@/features/account/model/auth-state";
+import { useMutation, useQuery } from "@/lib/rpc";
 import {
 	getDemoAccountSnapshot,
 	loadDemoWalletState,
@@ -67,11 +67,11 @@ const PetCustomizationContext = createContext<PetCustomizationContextValue>(defa
 export function PetCustomizationProvider({ children }: { children: ReactNode }) {
 	const pathname = usePathname();
 	const isDemo = pathname === "/demo" || pathname.startsWith("/demo/");
-	const { isAuthenticated, isLoading: isAuthLoading } = useConvexAuth();
+	const { isAuthenticated, isLoading: isAuthLoading } = useAuthState();
 	const usesRemotePet = isAuthenticated && !isDemo;
-	const serverPet = useQuery(api.pet.get, usesRemotePet ? {} : "skip");
-	const setHairMutation = useMutation(api.pet.setHair);
-	const purchaseSkinMutation = useMutation(api.pet.purchaseSkin);
+	const serverPet = useQuery("pet.get", usesRemotePet ? {} : "skip");
+	const setHairMutation = useMutation("pet.setHair");
+	const purchaseSkinMutation = useMutation("pet.purchaseSkin");
 	const demoAccountSnapshot = useSyncExternalStore(subscribeDemoAccount, getDemoAccountSnapshot, () => "");
 	const demoWallet = useMemo(() => loadDemoWalletState(demoAccountSnapshot), [demoAccountSnapshot]);
 	const [demoState, setDemoState] = useState<StoredPetCustomization>(() => ({

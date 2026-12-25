@@ -1,3 +1,6 @@
-import { convexAuth } from "@/lib/auth-server";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { createAuth } from "@/server/auth";
 
-export const { GET, POST } = convexAuth.handler;
+const handler = (request: Request) => createAuth(getCloudflareContext().env).handler(request);
+
+export { handler as GET, handler as POST };

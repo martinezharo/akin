@@ -4,13 +4,13 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AuthGateway } from "./auth-gateway";
 
-vi.mock("convex/react", () => ({
+vi.mock("@/features/account/model/auth-state", () => ({
 	Authenticated: () => null,
 	Unauthenticated: () => null,
 	AuthLoading: ({ children }: { children: React.ReactNode }) => children,
-	useMutation: vi.fn(),
-	useQuery: vi.fn(),
 }));
+
+vi.mock("@/lib/rpc", () => ({ useMutation: vi.fn(), useQuery: vi.fn() }));
 
 vi.mock("@/features/streaks/app/streaks-app", () => ({
 	StreaksApp: () => <div>Local streaks are ready</div>,
@@ -26,7 +26,7 @@ afterEach(() => {
 });
 
 describe("authentication loading fallback", () => {
-	it("opens local guest mode when Convex does not answer", () => {
+	it("opens local guest mode when the server does not answer", () => {
 		vi.useFakeTimers();
 		render(<AuthGateway />);
 
@@ -35,7 +35,7 @@ describe("authentication loading fallback", () => {
 		act(() => vi.advanceTimersByTime(4_000));
 
 		expect(screen.getByText("Local streaks are ready")).toBeTruthy();
-		expect(screen.getByText("Convex is taking a nap")).toBeTruthy();
+		expect(screen.getByText("Akin is taking a nap")).toBeTruthy();
 		expect(screen.getByRole("button", { name: /try again/i })).toBeTruthy();
 	});
 });

@@ -25,8 +25,11 @@ vi.mock("next/navigation", () => ({
 	usePathname: () => mocks.pathname,
 }));
 
-vi.mock("convex/react", () => ({
-	useConvexAuth: () => ({ isAuthenticated: mocks.isAuthenticated, isLoading: false }),
+vi.mock("@/features/account/model/auth-state", () => ({
+	useAuthState: () => ({ isAuthenticated: mocks.isAuthenticated, isLoading: false }),
+}));
+
+vi.mock("@/lib/rpc", () => ({
 	useMutation: () => mocks.remoteMutation,
 	useQuery: (...args: unknown[]) => mocks.useQuery(...args),
 }));

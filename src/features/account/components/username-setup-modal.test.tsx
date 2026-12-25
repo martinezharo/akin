@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
 	setUsername: vi.fn(),
 }));
 
-vi.mock("convex/react", () => ({
+vi.mock("@/lib/rpc", () => ({
 	useMutation: () => mocks.setUsername,
 	useQuery: () => undefined,
 }));

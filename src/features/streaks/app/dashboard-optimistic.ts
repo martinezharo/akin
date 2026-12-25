@@ -1,28 +1,25 @@
-import type { OptimisticLocalStore } from "convex/browser";
-import { api } from "@convex/_generated/api";
+import type { LocalStore, QueryResult } from "@/lib/rpc";
 
-type Dashboard = NonNullable<
-	(typeof api.dashboard.get)["_returnType"]
->;
+type Dashboard = NonNullable<QueryResult<"dashboard.get">>;
 type DashboardStreak = Dashboard["streaks"][number];
 
 /**
  * Applies a change to the cached dashboard so the UI moves on the same frame as
- * the tap, before the mutation reaches the server. Convex rolls this back
- * automatically once the authoritative result lands, so the patch only has to
+ * the tap, before the mutation reaches the server. It is dropped
+ * once the server's own answer lands, so the patch only has to
  * predict the common case, never guard against every rejection.
  */
 export function patchDashboard(
-	localStore: OptimisticLocalStore,
+	localStore: LocalStore,
 	patch: (dashboard: Dashboard) => Dashboard,
 ) {
-	const dashboard = localStore.getQuery(api.dashboard.get, {});
+	const dashboard = localStore.get("dashboard.get", {});
 	if (!dashboard) return;
-	localStore.setQuery(api.dashboard.get, {}, patch(dashboard));
+	localStore.set("dashboard.get", {}, patch(dashboard));
 }
 
 export function patchDashboardStreak(
-	localStore: OptimisticLocalStore,
+	localStore: LocalStore,
 	streakId: string,
 	patch: (streak: DashboardStreak) => DashboardStreak,
 ) {
@@ -36,7 +33,7 @@ export function patchDashboardStreak(
 
 /** Mirrors `progress.completeToday`: one check-in and one day on the counter. */
 export function completeTodayOptimistically(
-	localStore: OptimisticLocalStore,
+	localStore: LocalStore,
 	{ streakId, today }: { streakId: string; today: string },
 ) {
 	patchDashboard(localStore, (dashboard) => {
@@ -63,7 +60,7 @@ export function completeTodayOptimistically(
 
 /** Mirrors `streaks.remove`: the streak leaves the list right away. */
 export function removeStreakOptimistically(
-	localStore: OptimisticLocalStore,
+	localStore: LocalStore,
 	{ streakId }: { streakId: string },
 ) {
 	patchDashboard(localStore, (dashboard) => ({
@@ -72,3 +69,12 @@ export function removeStreakOptimistically(
 		checkIns: dashboard.checkIns.filter((checkIn) => checkIn.streakId !== streakId),
 	}));
 }
+
+export const updateIconOptimistically = (localStore: LocalStore, { streakId, icon }: { streakId: string; icon: string }) =>
+	patchDashboardStreak(localStore, streakId, (streak) => ({ ...streak, icon }));
+
+export const renameOptimistically = (localStore: LocalStore, { streakId, name }: { streakId: string; name: string }) =>
+	patchDashboardStreak(localStore, streakId, (streak) => ({ ...streak, name }));
+
+export const adjustDaysOptimistically = (localStore: LocalStore, { streakId, days }: { streakId: string; days: number }) =>
+	patchDashboardStreak(localStore, streakId, (streak) => ({ ...streak, days }));

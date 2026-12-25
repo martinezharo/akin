@@ -1,6 +1,6 @@
 "use client";
 
-import { Authenticated, AuthLoading, Unauthenticated } from "convex/react";
+import { Authenticated, AuthLoading, Unauthenticated } from "@/features/account/model/auth-state";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { FriendsLoading } from "../components/friends-view";

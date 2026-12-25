@@ -1,11 +1,9 @@
 "use client";
 
-import { useMutation, useQuery } from "convex/react";
+import { useMutation, useQuery } from "@/lib/rpc";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api } from "@convex/_generated/api";
 import { ui } from "@/i18n";
 import { MAX_REWARD_STREAKS } from "@/domain/rewards/reward-rules";
-import type { Id } from "@convex/_generated/dataModel";
 import {
 	getStreakIconOptions,
 	type StreakIconValue,
@@ -26,12 +24,14 @@ import { resolveReviewGapInBatches } from "./review-gap-batches";
 import { importLocalDataInBatches } from "./local-import";
 import { useStreakDerivations } from "./use-streak-derivations";
 import {
+	adjustDaysOptimistically,
 	completeTodayOptimistically,
-	patchDashboardStreak,
 	removeStreakOptimistically,
+	renameOptimistically,
+	updateIconOptimistically,
 } from "./dashboard-optimistic";
 
-type RemoteUndo = UndoToast & { undoId: Id<"undoRecords"> };
+type RemoteUndo = UndoToast & { undoId: string };
 
 // Stable identities, so the derivations keep their memo while the dashboard loads.
 const EMPTY_STREAKS: Streak[] = [];
@@ -46,37 +46,24 @@ function errorMessage(error: unknown) {
 }
 
 export function useRegisteredStreaksController(today: LocalDateKey) {
-	const user = useQuery(api.users.current);
-	const dashboard = useQuery(api.dashboard.get);
-	const ensureUser = useMutation(api.users.ensure);
-	const prepareLocalImport = useMutation(api.users.prepareLocalImport);
-	const importLocalCheckIns = useMutation(api.users.importLocalCheckIns);
-	const finishLocalImport = useMutation(api.users.finishLocalImport);
-	const createRemote = useMutation(api.streaks.create);
-	const rememberRemoteIcon = useMutation(api.streaks.rememberIcon);
+	const user = useQuery("users.current", {});
+	const dashboard = useQuery("dashboard.get", {});
+	const ensureUser = useMutation("users.ensure");
+	const prepareLocalImport = useMutation("users.prepareLocalImport");
+	const importLocalCheckIns = useMutation("users.importLocalCheckIns");
+	const finishLocalImport = useMutation("users.finishLocalImport");
+	const createRemote = useMutation("streaks.create");
+	const rememberRemoteIcon = useMutation("streaks.rememberIcon");
 	// Every edit below is a field the user is looking at while they change it, so
-	// each one paints locally first and lets Convex reconcile the server's answer.
-	const updateRemoteIcon = useMutation(api.streaks.updateIcon).withOptimisticUpdate(
-		(localStore, { streakId, icon }) =>
-			patchDashboardStreak(localStore, streakId, (streak) => ({ ...streak, icon })),
-	);
-	const renameRemote = useMutation(api.streaks.rename).withOptimisticUpdate(
-		(localStore, { streakId, name }) =>
-			patchDashboardStreak(localStore, streakId, (streak) => ({ ...streak, name })),
-	);
-	const adjustRemoteDays = useMutation(api.streaks.adjustDays).withOptimisticUpdate(
-		(localStore, { streakId, days }) =>
-			patchDashboardStreak(localStore, streakId, (streak) => ({ ...streak, days })),
-	);
-	const removeRemote = useMutation(api.streaks.remove).withOptimisticUpdate(
-		removeStreakOptimistically,
-	);
-	const completeRemoteToday = useMutation(api.progress.completeToday).withOptimisticUpdate(
-		completeTodayOptimistically,
-	);
-	const resolveRemoteDay = useMutation(api.progress.resolveDay);
-	const resolveRemoteGap = useMutation(api.progress.resolveGap);
-	const undoRemote = useMutation(api.progress.undo);
+	// each one paints locally first and then takes the server's answer.
+	const updateRemoteIcon = useMutation("streaks.updateIcon", updateIconOptimistically);
+	const renameRemote = useMutation("streaks.rename", renameOptimistically);
+	const adjustRemoteDays = useMutation("streaks.adjustDays", adjustDaysOptimistically);
+	const removeRemote = useMutation("streaks.remove", removeStreakOptimistically);
+	const completeRemoteToday = useMutation("progress.completeToday", completeTodayOptimistically);
+	const resolveRemoteDay = useMutation("progress.resolveDay");
+	const resolveRemoteGap = useMutation("progress.resolveGap");
+	const undoRemote = useMutation("progress.undo");
 	const [undoToast, setUndoToast] = useState<RemoteUndo | null>(null);
 	const [notice, setNotice] = useState<string | null>(null);
 	const { coinReward, show: showCoinReward, collectReviewReward, reset: resetCoinRewards } =
@@ -92,7 +79,7 @@ export function useRegisteredStreaksController(today: LocalDateKey) {
 	const report = useCallback((error: unknown) => setNotice(errorMessage(error)), []);
 	const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 	const openUndo = useCallback(
-		(kind: UndoToast["kind"], name: string | null, undoId: Id<"undoRecords">) => {
+		(kind: UndoToast["kind"], name: string | null, undoId: string) => {
 			toastKeyRef.current += 1;
 			setUndoToast({ key: toastKeyRef.current, kind, name, undoId });
 		},

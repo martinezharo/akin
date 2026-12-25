@@ -1,6 +1,6 @@
 "use client";
 
-import { Authenticated, AuthLoading, Unauthenticated } from "convex/react";
+import { Authenticated, AuthLoading, Unauthenticated } from "@/features/account/model/auth-state";
 import { RefreshCw, WifiOff, X } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
