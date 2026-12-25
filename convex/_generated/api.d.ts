@@ -21,6 +21,7 @@ import type * as lib_streaks from "../lib/streaks.js";
 import type * as lib_undo from "../lib/undo.js";
 import type * as lib_undo_schema from "../lib/undo_schema.js";
 import type * as lib_users from "../lib/users.js";
+import type * as panel from "../panel.js";
 import type * as pet from "../pet.js";
 import type * as progress from "../progress.js";
 import type * as streaks from "../streaks.js";
@@ -46,6 +47,7 @@ declare const fullApi: ApiFromModules<{
   "lib/undo": typeof lib_undo;
   "lib/undo_schema": typeof lib_undo_schema;
   "lib/users": typeof lib_users;
+  panel: typeof panel;
   pet: typeof pet;
   progress: typeof progress;
   streaks: typeof streaks;

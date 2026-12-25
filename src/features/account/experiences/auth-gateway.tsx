@@ -9,6 +9,7 @@ import { StreaksApp } from "@/features/streaks/app/streaks-app";
 import { StreaksHomeShell } from "@/features/streaks/app/streaks-home-shell";
 import { useLocalDay } from "@/features/streaks/app/use-local-day";
 import { useRegisteredStreaksController } from "@/features/streaks/app/use-registered-streaks-controller";
+import { useTrackOpened, withTelemetry } from "@/features/telemetry/telemetry";
 import { APP_HOME_PATH } from "@/shared/routing/experience-paths";
 import { AccountDock } from "../components/account-dock";
 import { useGuestAccess } from "../model/use-guest-access";
@@ -77,6 +78,7 @@ function RegisteredExperience() {
 	const today = useLocalDay();
 	const { controller, dashboard, isLoading, isImporting, notice, dismissNotice, user } =
 		useRegisteredStreaksController(today);
+	useTrackOpened("app_opened", "member");
 
 	if (isLoading || isImporting || !dashboard) {
 		return (
@@ -90,7 +92,7 @@ function RegisteredExperience() {
 
 	return (
 		<StreaksHomeShell
-			controller={controller}
+			controller={withTelemetry(controller)}
 			accountControl={<AccountDock />}
 			wallet={dashboard.wallet}
 			username={user?.username}
