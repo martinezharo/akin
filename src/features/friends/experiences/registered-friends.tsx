@@ -1,9 +1,7 @@
 "use client";
 
-import { useMutation, useQuery } from "convex/react";
+import { useMutation, useQuery } from "@/lib/rpc";
 import { useState } from "react";
-import { api } from "@convex/_generated/api";
-import type { Id } from "@convex/_generated/dataModel";
 import { AccountDock } from "@/features/account/components/account-dock";
 import { useLocalDay } from "@/features/streaks/app/use-local-day";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
@@ -25,18 +23,18 @@ export function RegisteredFriends() {
 	// This screen only shows the account header, so it subscribes to the identity
 	// query instead of the whole dashboard, which would re-send every streak and
 	// check-in on each completion.
-	const identity = useQuery(api.users.identity);
+	const identity = useQuery("users.identity", {});
 	// The crew board ranks by the current week's XP, so the queries carry the
 	// local day: the hook re-renders at midnight and the window rolls with it.
 	const today = useLocalDay();
-	const connections = useQuery(api.friendships.list, { today });
-	const sendRequest = useMutation(api.friendships.send);
-	const cancelRequest = useMutation(api.friendships.cancel);
-	const respondToRequest = useMutation(api.friendships.respond);
+	const connections = useQuery("friendships.list", { today });
+	const sendRequest = useMutation("friendships.send");
+	const cancelRequest = useMutation("friendships.cancel");
+	const respondToRequest = useMutation("friendships.respond");
 	const normalizedQuery = normalizeUsernameQuery(query);
 	const debouncedQuery = useDebouncedValue(normalizedQuery, SEARCH_DEBOUNCE_MS);
 	const canSearch = debouncedQuery.length >= MIN_SEARCH_LENGTH;
-	const results = useQuery(api.users.searchByUsername, canSearch ? { username: debouncedQuery, today } : "skip");
+	const results = useQuery("friendships.search", canSearch ? { username: debouncedQuery, today } : "skip");
 
 	const runAction = (id: string, action: () => Promise<unknown>) => {
 		setPendingId(id);
@@ -48,11 +46,11 @@ export function RegisteredFriends() {
 
 	const actions: FriendshipActions = {
 		send: (profileId) => runAction(profileId, () =>
-			sendRequest({ profileId: profileId as Id<"profiles"> })),
+			sendRequest({ profileId: profileId })),
 		cancel: (profileId) => runAction(profileId, () =>
-			cancelRequest({ profileId: profileId as Id<"profiles"> })),
+			cancelRequest({ profileId: profileId })),
 		respond: (requestId, accept) => runAction(requestId, () =>
-			respondToRequest({ requestId: requestId as Id<"friendships">, accept })),
+			respondToRequest({ requestId: requestId, accept })),
 	};
 
 	return (

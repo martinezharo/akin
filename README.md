@@ -6,8 +6,8 @@ way. It keeps the practical parts of habit tracking without turning them into a
 wall of grey tables and joyless checkboxes: opening Akin should feel like a
 treat.
 
-Guests keep their streak data in the browser. Signed-in accounts use Convex for
-the profile, streaks, check-ins, coins, pet customisation, and friendships.
+Guests keep their streak data in the browser. Signed-in accounts use Cloudflare D1
+for the profile, streaks, check-ins, coins, pet customisation, and friendships.
 
 ## Features
 
@@ -23,8 +23,9 @@ friends, `/me` account, and `/demo` account-free demo.
 
 ## Stack
 
-Next.js, React, TypeScript, CSS Modules, Convex, Better Auth, Vitest, and pnpm.
-The production app is deployed to Cloudflare Workers through OpenNext.
+Next.js, React, TypeScript, CSS Modules, Better Auth, Vitest, and pnpm. The
+whole app, accounts included, runs on Cloudflare Workers through OpenNext, with
+its data in D1.
 
 ## Development
 
@@ -32,11 +33,8 @@ Requires Node.js and pnpm.
 
 ```sh
 pnpm install
-pnpm dev          # Convex and Next.js together at http://localhost:3000
+pnpm dev          # applies D1 migrations locally, then http://localhost:3000
 ```
-
-For separate processes, use `pnpm dev:backend` and `pnpm dev:web`. Do not start
-a second Convex development process alongside `pnpm dev`.
 
 Useful checks:
 
@@ -46,19 +44,14 @@ pnpm test
 pnpm build
 ```
 
-Guest mode needs no account configuration. To enable GitHub sign-in, put
-`NEXT_PUBLIC_CONVEX_URL` and `NEXT_PUBLIC_CONVEX_SITE_URL` in `.env.local` (see
-[`.env.example`](.env.example)), then set these variables in the Convex
-deployment:
+Guest mode needs no configuration. For GitHub sign-in, copy
+[`.dev.vars.example`](.dev.vars.example) to `.dev.vars` and fill it in. The
+OAuth callback is `<SITE_URL>/api/auth/callback/github`.
 
-```sh
-pnpm exec convex env set BETTER_AUTH_SECRET
-pnpm exec convex env set SITE_URL http://localhost:3000
-pnpm exec convex env set GITHUB_CLIENT_ID
-pnpm exec convex env set GITHUB_CLIENT_SECRET
-```
-
-The GitHub OAuth callback is `<SITE_URL>/api/auth/callback/github`.
+The client calls the operations in `src/server/operations` by name through
+`POST /api/rpc` (`src/server/rpc.ts`, `src/lib/rpc`). D1 has no interactive
+transactions, so each write is one batch that fails and runs again if another
+write by the same user got in first (`src/server/store.ts`).
 
 ## Telemetry
 
@@ -68,18 +61,17 @@ or goal names. See `src/lib/telemetry.ts` and `src/lib/telemetry-server.ts`.
 
 ## Deployment
 
-The frontend and Convex backend are deployed separately:
+Pushing to `main` builds and deploys the Worker. A change to `migrations/` has
+to reach D1 first:
 
 ```sh
-pnpm deploy          # build and deploy the OpenNext Worker
-pnpm preview         # build and preview the Workers artifact locally
-pnpm convex:deploy   # deploy the Convex backend
+pnpm exec wrangler d1 migrations apply akin --remote
 ```
 
-For a local Cloudflare deployment, authenticate with `pnpm exec wrangler login`
-first. The public Convex variables must be available at frontend build time;
-configure them in `.env.local` or in the Workers Build environment.
+`pnpm deploy` does both by hand, and `pnpm preview` runs the Workers build
+locally. Production needs the secrets `BETTER_AUTH_SECRET`, `GITHUB_CLIENT_ID`
+and `GITHUB_CLIENT_SECRET` (`pnpm exec wrangler secret put <NAME>`). Previews
+use the `akin-preview` database and have no GitHub sign-in.
 
-See the [Convex documentation](https://docs.convex.dev),
-[OpenNext Cloudflare documentation](https://opennext.js.org/cloudflare), and
-the [GNU GPL-3.0 license](LICENSE).
+See the [OpenNext Cloudflare documentation](https://opennext.js.org/cloudflare)
+and the [GNU GPL-3.0 license](LICENSE).

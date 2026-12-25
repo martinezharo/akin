@@ -2,8 +2,7 @@
 
 import { AlertCircle, ArrowRight, AtSign, LogIn, Sparkles } from "lucide-react";
 import { type FormEvent, useId, useState } from "react";
-import { useMutation, useQuery } from "convex/react";
-import { api } from "@convex/_generated/api";
+import { useMutation, useQuery } from "@/lib/rpc";
 import {
 	normalizeUsername,
 	getUsernameValidationError,
@@ -18,7 +17,7 @@ import { ModalDialog } from "@/shared/ui/modal-dialog";
 import styles from "../account.module.css";
 
 export function UsernameSetupModal({ today, timeZone }: { today?: string; timeZone?: string }) {
-	const setUsername = useMutation(api.users.setUsername);
+	const setUsername = useMutation("users.setUsername");
 	const [username, setUsernameValue] = useState("");
 	const [pending, setPending] = useState(false);
 	const [validationError, setValidationError] = useState<UsernameValidationError | null>(null);
@@ -169,6 +168,6 @@ export function GuestUsernamePresence({ onRequestAccess }: { onRequestAccess: ()
 }
 
 export function RemoteUsernamePresence({ today, timeZone }: { today?: string; timeZone?: string }) {
-	const identity = useQuery(api.users.current);
+	const identity = useQuery("users.current", {});
 	return <UsernamePresence username={identity?.username} today={today} timeZone={timeZone} />;
 }

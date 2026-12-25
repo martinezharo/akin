@@ -32,16 +32,30 @@
 	// count theirs apart.
 	"analytics_engine_datasets": [{ "binding": "TELEMETRY", "dataset": "akin_events" }],
 	"previews": {
-		"analytics_engine_datasets": [{ "binding": "TELEMETRY", "dataset": "akin_events_preview" }]
+		"images": { "binding": "IMAGES" },
+		"vars": { "SITE_URL": "https://akin.4oli.com" },
+		"analytics_engine_datasets": [{ "binding": "TELEMETRY", "dataset": "akin_events_preview" }],
+		"d1_databases": [
+			{ "binding": "DB", "database_name": "akin-preview", "database_id": "a07b62b9-2fa9-43f2-885d-33560ffe0ebb", "migrations_dir": "migrations" }
+		]
 	},
 	"observability": {
 		"enabled": true,
 		"head_sampling_rate": 1
 	},
 	"upload_source_maps": true,
+	"d1_databases": [
+		{
+			// Accounts and everything they keep. `migrations/` is its schema.
+			"binding": "DB",
+			"database_name": "akin",
+			"database_id": "74d20e81-fae4-4a47-bbbf-9576daeceaa1",
+			"migrations_dir": "migrations"
+		}
+	],
+	// BETTER_AUTH_SECRET, GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET are secrets.
 	"vars": {
-		"NEXT_PUBLIC_CONVEX_URL": "https://mellow-bee-745.convex.cloud",
-		"NEXT_PUBLIC_CONVEX_SITE_URL": "https://mellow-bee-745.convex.site"
+		"SITE_URL": "https://akin.4oli.com"
 	}
 	/**
 	 * Smart Placement

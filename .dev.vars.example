@@ -1,0 +1,5 @@
+# Copy to .dev.vars. Guest mode needs none of it; GitHub sign-in needs it all.
+SITE_URL=http://localhost:3000
+BETTER_AUTH_SECRET=<openssl rand -base64 32>
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=

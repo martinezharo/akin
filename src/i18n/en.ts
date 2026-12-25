@@ -224,7 +224,7 @@ export const ui = {
 			importing: "Packing your streaks for the cloud…",
 		},
 		offline: {
-			kicker: "Convex is taking a nap",
+			kicker: "Akin is taking a nap",
 			retry: "Try again",
 		},
 		dismiss: "Dismiss",

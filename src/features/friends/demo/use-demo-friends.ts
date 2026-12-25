@@ -21,7 +21,7 @@ export type DemoFriendsState = {
 };
 
 /**
- * The friends page driven by in-memory fixtures: the same shape the Convex
+ * The friends page driven by in-memory fixtures: the same shape the server's
  * experience produces, so every friends layout can be built and reviewed
  * without an account.
  */

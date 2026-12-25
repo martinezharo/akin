@@ -220,7 +220,7 @@ export const overrides: LocaleOverrides<typeof en> = {
 			importing: "Preparando tus rachas para la nube…",
 		},
 		offline: {
-			kicker: "Convex está echando una siesta",
+			kicker: "Akin está echando una siesta",
 			retry: "Reintentar",
 		},
 		dismiss: "Cerrar",
